@@ -16,7 +16,7 @@
 
    * AuthenticationProvider : est une interface qui définit le mécanisme de traitement et de vérification des informations d'authentification.
    
-   * DaoAuthenticationProvider : est une implémentation de AuthenticationProvider qui authentifie les utilisateurs à partir des informations récupérées par UserDetailsService et vérifie leurs mots de passe avec `PasswordEncoder`.
+   * DaoAuthenticationProvider : est une implémentation de AuthenticationProvider qui authentifie les utilisateurs à partir des informations récupérées par UserDetailsService et vérifie leurs mots de passe avec PasswordEncoder.
    
    * UserDetailsService : est une interface qui permet de récupérer les informations d'un utilisateur à partir de son nom d'utilisateur (username).
 
@@ -24,4 +24,16 @@
 
    * PasswordEncoder : est une interface qui permet de hacher les mots de passe et de vérifier leur correspondance lors de l'authentification.
 
-   * SecurityContextHolder : est une classe qui permet d'accéder au SecurityContext contenant les informations de l'utilisateur actuellement authentifié, notamment son objet Authentication et ses authorities.************
+   * SecurityContextHolder : est une classe qui permet d'accéder au SecurityContext contenant les informations de l'utilisateur actuellement authentifié, notamment son objet Authentication et ses authorities.
+
+3. Gestion des rôles et authorities
+
+   * Role : Un role représente une catégorie d'utilisateur qui définit ses responsabilités générales et les accès autorisés dans l'application.
+
+   * GrantedAuthority : est une interface de Spring Security qui représente une autorité ou une permission accordée à un utilisateur.
+
+   * Le préfixe ROLE_ : Dans Spring Security, le préfixe ROLE_ est utilisé pour identifier les rôles et les distinguer des autres authorities.
+
+   * Différence entre hasRole() et hasAuthority()
+       - hasRole() : vérifie un role en ajoutant automatiquement le préfixe ROLE_.
+       - hasAuthority() : vérifie une autorité exacte, sans ajouter automatiquement de préfixe.
