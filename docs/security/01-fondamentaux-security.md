@@ -53,4 +53,29 @@ Différence entre 401 et 403
     HSTS
        HTTP Strict Transport Security (HSTS) permet d'indiquer au navigateur qu'il doit utiliser HTTPS pour communiquer avec le serveur.
 
-    
+7. Sécurité des API REST
+    * Pourquoi le frontend ne peut pas assurer seul la sécurité du backend ?
+        - le frontend permet de controler les données saisies par utilisateur et de faciliter son utilisation de l'apptication. cependant il ne peut pas garantir la sécurité du backend.
+        - En effet, le code frontend s'exécute dans le navigateur et peut être modifié ou contourné par l'utilisateur.
+    * Les risques liés aux appels directs avec Postman et cURL
+       - Postman et cURL permettent d'envoyer directement des requêtes HTTP vers une API REST, sans passer par le frontend.
+       - Ces outils sont utiles pour tester les API, mais ils peuvent aussi être utilisés pour contourner les contrôles du frontend.
+       - Pour éviter ces risques, le backend doit vérifier les données, l'authentification, les autorisations et les règles métier.
+    * OWASP API Security Top 10
+      - L'OWASP API Security Top 10 présente les dix principales catégories de risques de sécurité liés aux API.
+       1 - Broken Object Level Authorization (BOLA)
+       2 - Broken Authentication
+       3 - Broken Object Property Level Authorization
+       4- Unrestricted Resource Consumption
+       5- Broken Function Level Authorization
+       6- Unrestricted Access to Sensitive Business Flows
+       7- Server Side Request Forgery (SSRF)
+       8- Security Misconfiguration
+       9- Improper Inventory Management
+       10- Unsafe Consumption of APIs
+    * Le principe de Defense in Depth
+      - La Defense in Depth (défense en profondeur) est un principe de sécurité qui consiste à utiliser plusieurs couches de protection pour sécuriser une application.
+      - L'objectif est de ne pas dépendre d'un seul mécanisme de sécurité. Si une couche échoue, les autres peuvent encore protéger l'application.
+
+
+        
