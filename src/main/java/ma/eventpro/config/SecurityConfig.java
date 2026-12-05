@@ -2,12 +2,17 @@ package ma.eventpro.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
@@ -20,11 +25,51 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .httpBasic(Customizer.withDefaults())
+                .authorizeHttpRequests(auth -> auth
+                .requestMatchers(HttpMethod.GET ,"/api/events/**").permitAll()
+                .requestMatchers(HttpMethod.POST,"/api/events").hasAnyRole("ADMIN","ORGANISATEUR")
+                .requestMatchers(HttpMethod.PUT,"/api/events/*/publish").hasAnyRole("ADMIN", "ORGANISATEUR")
+                .requestMatchers(HttpMethod.PUT,"/api/events/*/cancel").hasAnyRole("ADMIN", "ORGANISATEUR")
+                .requestMatchers(HttpMethod.PATCH,"/api/events/*/cancel").hasAnyRole("ADMIN", "ORGANISATEUR")
+                .requestMatchers(HttpMethod.PATCH,"/api/events/*/Modifier").hasAnyRole("ADMIN", "ORGANISATEUR")
+                .requestMatchers(HttpMethod.GET, "/api/reservations/*/MyReservations").hasAnyRole("ADMIN", "CLIENT")
+                .requestMatchers(HttpMethod.GET, "/api/reservations/*").hasAnyRole("ADMIN", "CLIENT")
+                .requestMatchers(HttpMethod.POST, "/api/reservations").hasRole("CLIENT")
+                .requestMatchers(HttpMethod.PUT, "/api/reservations/*").hasRole("CLIENT")
+                .anyRequest().authenticated())
                 .build();
     }
 
     @Bean
     public PasswordEncoder passwordEncoder(){
         return  new BCryptPasswordEncoder();
+    }
+
+    @Bean
+    public UserDetailsService userDetailsService(PasswordEncoder passwordEncoder){
+        UserDetails admin = User.builder()
+                .username("admin")
+                .password(passwordEncoder.encode("Admin@123"))
+                .roles("ADMIN")
+                .build();
+        UserDetails organisateur = User.builder()
+                .username("organisateur")
+                .password(passwordEncoder.encode("Orga@123"))
+                .roles("ORGANISATEUR")
+                .build();
+        UserDetails agent = User.builder()
+                .username("agent")
+                .password(passwordEncoder.encode("Agent@123"))
+                .roles("AGENT_CONTROLE")
+                .build();
+
+        UserDetails client = User.builder()
+                .username("client")
+                .password(passwordEncoder.encode("Client@123"))
+                .roles("CLIENT")
+                .build();
+
+        return new InMemoryUserDetailsManager(admin,organisateur,agent,client);
+
     }
 }
