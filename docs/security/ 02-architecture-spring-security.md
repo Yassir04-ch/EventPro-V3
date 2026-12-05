@@ -26,7 +26,7 @@
 
    * SecurityContextHolder : est une classe qui permet d'accéder au SecurityContext contenant les informations de l'utilisateur actuellement authentifié, notamment son objet Authentication et ses authorities.
 
-3. Gestion des rôles et authorities
+3. Gestion des roles et authorities
 
    * Role : Un role représente une catégorie d'utilisateur qui définit ses responsabilités générales et les accès autorisés dans l'application.
 
@@ -37,3 +37,21 @@
    * Différence entre hasRole() et hasAuthority()
        - hasRole() : vérifie un role en ajoutant automatiquement le préfixe ROLE_.
        - hasAuthority() : vérifie une autorité exacte, sans ajouter automatiquement de préfixe.
+
+4. Évolution de la configuration Spring Security
+
+   * WebSecurityConfigurerAdapter : était une classe abstraite utilisée pour configurer Spring Security par héritage. Elle permettait de définir les règles de sécurité en surchargeant la méthode configure(HttpSecurity http).
+         Cette approche a été dépréciée à partir de Spring Security 5.7, puis supprimée dans Spring Security 6.0.
+
+   * SecurityFilterChain : est une approche moderne basée sur la déclaration d'un bean Spring avec @Bean.
+         Elle permet de configurer les règles d'authentification et d'autorisation directement à l'aide de HttpSecurity, sans hériter d'une classe abstraite.
+
+   * Différences entre les deux approches
+       - WebSecurityConfigurerAdapter : Basée sur l'héritage / Utilise la méthode configure() / Utilise authorizeRequests() / Utilise antMatchers().
+       - SecurityFilterChain : Basée sur les beans Spring / Utilise authorizeHttpRequests() / Utilise requestMatchers() / Utilise une méthode annotée @Bean
+
+5. Schéma du traitement d'une requête HTTP sécurisée 
+
+Client -> Requête HTTP -> DelegatingFilterProxy -> FilterChainProxy -> SecurityFilterChain -> BasicAuthenticationFilter -> AuthenticationManager 
+   -> ProviderManager -> DaoAuthenticationProvider -> UserDetailsService -> UserDetails -> PasswordEncoder -> SecurityContextHolder 
+   -> ExceptionTranslationFilter -> AuthorizationFilter -> Contrôleur REST -> Réponse HTTP
