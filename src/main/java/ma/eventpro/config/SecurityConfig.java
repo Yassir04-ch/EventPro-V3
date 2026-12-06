@@ -16,6 +16,11 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import java.util.List;
 
 @Configuration
 @EnableWebSecurity
@@ -25,6 +30,7 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http , RestAccessDeniedHandler restAccessDeniedHandler , RestAuthenticationEntryPoint restAuthenticationEntryPoint) throws Exception{
         return http
                 .csrf(csrf -> csrf.disable())
+                .cors(Customizer.withDefaults())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .httpBasic(basic -> basic.authenticationEntryPoint(restAuthenticationEntryPoint))
                 .exceptionHandling(ex -> ex
@@ -43,10 +49,21 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/reservations/*").hasAnyRole("ADMIN", "CLIENT")
                 .requestMatchers(HttpMethod.POST, "/api/reservations").hasRole("CLIENT")
                 .requestMatchers(HttpMethod.PUT, "/api/reservations/*").hasRole("CLIENT")
-                .requestMatchers(HttpMethod.GET,"/api/auth").authenticated()
+                .requestMatchers(HttpMethod.GET,"/api/auth/me").authenticated()
                 .requestMatchers("/api/admin/dashboard").hasRole("ADMIN")
                 .anyRequest().authenticated())
                 .build();
+    }
+
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource(){
+        CorsConfiguration corsConfiguration = new CorsConfiguration();
+        corsConfiguration.setAllowedOrigins(List.of("http://localhost:4200"));
+        corsConfiguration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+        corsConfiguration.setAllowedHeaders(List.of("*"));
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**",corsConfiguration);
+        return source;
     }
 
     @Bean
