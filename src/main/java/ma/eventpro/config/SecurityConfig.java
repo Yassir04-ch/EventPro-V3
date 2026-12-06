@@ -44,6 +44,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/api/reservations").hasRole("CLIENT")
                 .requestMatchers(HttpMethod.PUT, "/api/reservations/*").hasRole("CLIENT")
                 .requestMatchers(HttpMethod.GET,"/api/auth").authenticated()
+                .requestMatchers("/api/admin/dashboard").hasRole("ADMIN")
                 .anyRequest().authenticated())
                 .build();
     }
