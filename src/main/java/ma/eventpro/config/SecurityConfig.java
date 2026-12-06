@@ -26,13 +26,14 @@ public class SecurityConfig {
         return http
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .httpBasic(Customizer.withDefaults())
+                .httpBasic(basic -> basic.authenticationEntryPoint(restAuthenticationEntryPoint))
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint(restAuthenticationEntryPoint)
                         .accessDeniedHandler(restAccessDeniedHandler)
                 )
                 .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.GET ,"/api/events/**").permitAll()
+                .requestMatchers("/error").permitAll()
                 .requestMatchers(HttpMethod.POST,"/api/events").hasAnyRole("ADMIN","ORGANISATEUR")
                 .requestMatchers(HttpMethod.PUT,"/api/events/*/publish").hasAnyRole("ADMIN", "ORGANISATEUR")
                 .requestMatchers(HttpMethod.PUT,"/api/events/*/cancel").hasAnyRole("ADMIN", "ORGANISATEUR")
@@ -42,6 +43,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/reservations/*").hasAnyRole("ADMIN", "CLIENT")
                 .requestMatchers(HttpMethod.POST, "/api/reservations").hasRole("CLIENT")
                 .requestMatchers(HttpMethod.PUT, "/api/reservations/*").hasRole("CLIENT")
+                .requestMatchers(HttpMethod.GET,"/api/auth").authenticated()
                 .anyRequest().authenticated())
                 .build();
     }
