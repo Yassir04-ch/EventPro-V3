@@ -2,6 +2,7 @@ package ma.eventpro.config;
 
 import ma.eventpro.security.RestAccessDeniedHandler;
 import ma.eventpro.security.RestAuthenticationEntryPoint;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -24,6 +25,7 @@ import java.util.List;
 
 @Configuration
 @EnableWebSecurity
+@EnableConfigurationProperties(SecurityProperties.class)
 public class SecurityConfig {
 
     @Bean
@@ -71,29 +73,25 @@ public class SecurityConfig {
         return  new BCryptPasswordEncoder();
     }
 
-    @Bean
-    public UserDetailsService userDetailsService(PasswordEncoder passwordEncoder){
-        UserDetails admin = User.builder()
-                .username("admin")
-                .password(passwordEncoder.encode("Admin@123"))
-                .roles("ADMIN")
-                .build();
-        UserDetails organisateur = User.builder()
-                .username("organisateur")
-                .password(passwordEncoder.encode("Orga@123"))
-                .roles("ORGANISATEUR")
-                .build();
-        UserDetails agent = User.builder()
-                .username("agent")
-                .password(passwordEncoder.encode("Agent@123"))
-                .roles("AGENT_CONTROLE")
-                .build();
+    private UserDetails buildUser(
+            SecurityProperties.UserCredentials credentials,
+            PasswordEncoder passwordEncoder) {
 
-        UserDetails client = User.builder()
-                .username("client")
-                .password(passwordEncoder.encode("Client@123"))
-                .roles("CLIENT")
+        return User.builder()
+                .username(credentials.getUsername())
+                .password(passwordEncoder.encode(credentials.getPassword()))
+                .roles(credentials.getRole())
                 .build();
+    }
+
+    @Bean
+    public UserDetailsService userDetailsService(PasswordEncoder passwordEncoder , SecurityProperties securityProperties){
+        SecurityProperties.Users users  = securityProperties.getUsers();
+
+        UserDetails admin = buildUser(users.getAdmin(),passwordEncoder);
+        UserDetails organisateur = buildUser(users.getOrganisateur() , passwordEncoder);
+        UserDetails agent = buildUser(users.getAgent() , passwordEncoder);
+        UserDetails client = buildUser(users.getClient() , passwordEncoder);
 
         return new InMemoryUserDetailsManager(admin,organisateur,agent,client);
 
